@@ -25,7 +25,7 @@ impl Service {
     }
 
     //pub fn handle_message(&self) -> Result<Infos, ServiceError>{
-    pub fn listener(&self) -> Result<(Infos, std::net::SocketAddr), Box<dyn Error>> {
+    pub fn listen(&self) -> Result<(Infos, std::net::SocketAddr), Box<dyn Error>> {
         self.socket.set_broadcast(true)?;
         let mut buf: [u8; 2048] = [0;2048];
         let (n, addr) = self.socket.recv_from(&mut buf)?;

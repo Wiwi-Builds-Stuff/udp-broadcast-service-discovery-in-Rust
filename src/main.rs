@@ -7,14 +7,14 @@ fn main() {
     //diffusion de la recherche 
     client.broadcast("192.168.1.255:5684");
 
-    let listener = server.listener().unwrap();
+    let listener = server.listen().unwrap();
     let (message, src) = listener; 
 
     
 
     server.handle_message((message,src)).unwrap();
     
-    match client.listener(){
+    match client.listen(){
         Ok(_) => (),
         Err(e) if e.kind() == std::io::ErrorKind::WouldBlock =>  {
             println!("timeout, no response received")

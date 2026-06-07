@@ -2,9 +2,8 @@ use std::{
     time::Duration,
     net::UdpSocket,
 };
-use crate::Infos;
-use crate::DEFAULT_BROADCAST_ADDR;
-use crate::Response;
+use crate::{Infos,Response,DEFAULT_BROADCAST_ADDR};
+
 pub struct Client {
     pub socket: UdpSocket,
 }
@@ -45,15 +44,12 @@ impl Client {
         println!("Broadcasting request for a stratus service");
     }
 
-    pub fn listener(&self) -> std::io::Result<(Response, std::net::SocketAddr)> {
+    pub fn listen(&self) -> std::io::Result<(Response, std::net::SocketAddr)> {
         self.socket.set_broadcast(true)?;
         let mut buf: [u8; 2048] = [0;2048];
         let (n, addr) = self.socket.recv_from(&mut buf)?;
         let filled_buf = &mut buf[..n];
-        let message = String::from_utf8(filled_buf.to_vec()).unwrap_or_else(|_err| {
-            println!("unable ro convert from utf8 to string");
-            String::from("non converted")
-        }); 
+        let message = String::from_utf8(filled_buf.to_vec()).unwrap_or_default();
         let response: Response = serde_json::from_str(message.as_str())?;
         println!("client received response from {addr:?}: {}",response.message);
         Ok((response, addr))
