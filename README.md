@@ -23,4 +23,6 @@ Dans le dossier `src` se trouvent les fichiers:
 
 - la gestion des erreurs, surtout dans la méthode `broadcast()` de `struct Client`
 - refactoring des noms 
+- écriture des test unitaires
+- documentation
 
