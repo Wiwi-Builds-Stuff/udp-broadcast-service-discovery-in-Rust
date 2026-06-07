@@ -1,4 +1,4 @@
-use serde::{Serialize, Deserialize};
+use serde::{Deserialize, Serialize};
 
 pub const DEFAULT_BROADCAST_ADDR: &str = "255.255.255.255:5684";
 pub const DEFAULT_BROADCAST_PORT: &str = "5684";

@@ -1,25 +1,22 @@
 use udp_broadcast_service_discovery::{client::Client, service::Service};
 fn main() {
     let client = Client::new(5552);
-    
+
     let server = Service::new();
 
-    //diffusion de la recherche 
+    //diffusion de la recherche
     client.broadcast("192.168.1.255:5684");
 
     let listener = server.listen().unwrap();
-    let (message, src) = listener; 
+    let (message, src) = listener;
 
-    
+    server.handle_message((message, src)).unwrap();
 
-    server.handle_message((message,src)).unwrap();
-    
-    match client.listen(){
+    match client.listen() {
         Ok(_) => (),
-        Err(e) if e.kind() == std::io::ErrorKind::WouldBlock =>  {
+        Err(e) if e.kind() == std::io::ErrorKind::WouldBlock => {
             println!("timeout, no response received")
         }
-        Err(_) => println!("Something went wrong")
+        Err(_) => println!("Something went wrong"),
     }
-
 }
