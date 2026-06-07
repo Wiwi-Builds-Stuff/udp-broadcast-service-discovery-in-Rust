@@ -1,7 +1,7 @@
 use std::{
     error::Error, net::UdpSocket, time::Duration
 };
-use crate::Infos;
+use crate::{Infos, Response};
 
 pub struct Service {
     pub socket: UdpSocket,
@@ -30,19 +30,17 @@ impl Service {
         let mut buf: [u8; 2048] = [0;2048];
         let (n, addr) = self.socket.recv_from(&mut buf)?;
 
-        println!("\nmessage received from {:?}:", addr);
         let filled_buf = &mut buf[..n];
         let message = String::from_utf8(filled_buf.to_vec())?; 
         let message: Infos = serde_json::from_str(message.as_str())?;
+        println!("server received message from {addr:?}: {}", message.message);
         Ok((message, addr))
     }
 
-    pub fn handle_message(&self, (message,addr): (Infos,std::net::SocketAddr)) -> Result<(), Box<dyn Error>>{
+    pub fn handle_message(&self, (message,addr): (Infos,std::net::SocketAddr)) -> std::io::Result<()>{
         if message.requested_service == "stratus" {
-            let response = Infos {
-                requested_service: String::from("stratus"),
-                adress: format!("{:?}",&self.socket.local_addr()),
-                message: String::from("stratus service"),
+            let response = Response {
+                message: String::from("stratus service available"),
             };
             let informations = serde_json::to_string(&response).expect("json pasing of message failed");
 

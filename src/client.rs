@@ -1,9 +1,10 @@
 use std::{
     time::Duration,
-    error::Error, net::UdpSocket,
+    net::UdpSocket,
 };
 use crate::Infos;
 use crate::DEFAULT_BROADCAST_ADDR;
+use crate::Response;
 pub struct Client {
     pub socket: UdpSocket,
 }
@@ -36,23 +37,25 @@ impl Client {
             Ok(_) => println!("Connecting for broadcasting to {broadcast_addr}"),
             Err(_) => {
                 println!("couldn't broadcast to {broadcast_addr}");
-                println!("broadcasting to to default address {DEFAULT_BROADCAST_ADDR}");
+                println!("broadcasting to default address: {DEFAULT_BROADCAST_ADDR}");
                 self.socket.send_to(buf,DEFAULT_BROADCAST_ADDR).expect("broadcasting failed on default");
             }
         };
 
-        println!("Broadcasting request for a stratus service...");
+        println!("Broadcasting request for a stratus service");
     }
 
-    pub fn listener(&self) -> Result<(Infos, std::net::SocketAddr), Box<dyn Error>> {
+    pub fn listener(&self) -> std::io::Result<(Response, std::net::SocketAddr)> {
         self.socket.set_broadcast(true)?;
         let mut buf: [u8; 2048] = [0;2048];
         let (n, addr) = self.socket.recv_from(&mut buf)?;
-
-        println!("\nmessage received from {:?}:", addr);
         let filled_buf = &mut buf[..n];
-        let message = String::from_utf8(filled_buf.to_vec())?; 
-        let message: Infos = serde_json::from_str(message.as_str())?;
-        Ok((message, addr))
+        let message = String::from_utf8(filled_buf.to_vec()).unwrap_or_else(|_err| {
+            println!("unable ro convert from utf8 to string");
+            String::from("non converted")
+        }); 
+        let response: Response = serde_json::from_str(message.as_str())?;
+        println!("client received response from {addr:?}: {}",response.message);
+        Ok((response, addr))
     }
 }

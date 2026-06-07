@@ -4,15 +4,22 @@ fn main() {
     
     let server = Service::new();
 
-    client.broadcast("192.168.1.255");
+    //diffusion de la recherche 
+    client.broadcast("192.168.1.255:5684");
 
-    let message = server.listener().unwrap();
+    let listener = server.listener().unwrap();
+    let (message, src) = listener; 
 
-    println!("\n{:#?}", message);
     
-    server.handle_message(message).unwrap();
 
-    let (response, _addr) = client.listener().unwrap();
+    server.handle_message((message,src)).unwrap();
+    
+    match client.listener(){
+        Ok(_) => (),
+        Err(e) if e.kind() == std::io::ErrorKind::WouldBlock =>  {
+            println!("timeout, no response received")
+        }
+        Err(_) => println!("Something went wrong")
+    }
 
-    println!("\n{:#?}", response);
 }
