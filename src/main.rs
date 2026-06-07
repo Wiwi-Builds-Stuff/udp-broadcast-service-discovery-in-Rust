@@ -6,8 +6,13 @@ fn main() {
 
     client.broadcast("192.168.1.255");
 
-    let message = server.handle_message().unwrap();
+    let message = server.listener().unwrap();
 
     println!("\n{:#?}", message);
+    
+    server.handle_message(message).unwrap();
 
+    let (response, _addr) = client.listener().unwrap();
+
+    println!("\n{:#?}", response);
 }

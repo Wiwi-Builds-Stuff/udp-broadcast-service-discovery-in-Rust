@@ -1,4 +1,7 @@
-use std::net::{UdpSocket};
+use std::{
+    time::Duration,
+    error::Error, net::UdpSocket,
+};
 use crate::Infos;
 use crate::DEFAULT_BROADCAST_ADDR;
 pub struct Client {
@@ -10,18 +13,18 @@ impl Client {
     ///Crée un nouveau client
     pub fn new(port: usize) -> Client {
         let addr = format!("0.0.0.0:{port}");
-        Client { socket: UdpSocket::bind(addr).expect("conflit sur le port") }
+        let socket = UdpSocket::bind(addr).expect("conflit sur le port");
+        socket.set_read_timeout(Some(Duration::from_secs(5))).expect("failed setting read_timeout");
+        socket.set_broadcast(true).expect("setting broadcast failed");
+        Client { socket}
     }
 
     ///Diffuse un message sur le port 5684 de l'adresse 255.255.255.255
     pub fn broadcast(&self, broadcast_addr: &str) {
-        self.socket.set_broadcast(true).expect("setting broadcast failed");
-        println!("looking for a stratus service...");
-
         //les informations à diffuser
         let informations = Infos {
             requested_service: "stratus".to_string(),
-            adress: String::from(format!("{:?}",&self.socket.local_addr())),
+            adress: format!("{:?}",&self.socket.local_addr()),
             message: String::from("Looking for a stratus service"),
         };
 
@@ -37,5 +40,19 @@ impl Client {
                 self.socket.send_to(buf,DEFAULT_BROADCAST_ADDR).expect("broadcasting failed on default");
             }
         };
+
+        println!("Broadcasting request for a stratus service...");
+    }
+
+    pub fn listener(&self) -> Result<(Infos, std::net::SocketAddr), Box<dyn Error>> {
+        self.socket.set_broadcast(true)?;
+        let mut buf: [u8; 2048] = [0;2048];
+        let (n, addr) = self.socket.recv_from(&mut buf)?;
+
+        println!("\nmessage received from {:?}:", addr);
+        let filled_buf = &mut buf[..n];
+        let message = String::from_utf8(filled_buf.to_vec())?; 
+        let message: Infos = serde_json::from_str(message.as_str())?;
+        Ok((message, addr))
     }
 }

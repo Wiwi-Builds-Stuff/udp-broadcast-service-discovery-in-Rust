@@ -11,3 +11,10 @@ pub struct Infos {
     pub adress: String,
     pub message: String,
 }
+
+#[derive(Debug, Serialize, Deserialize)]
+pub struct Response {
+    pub is_available: bool,
+    pub adress: String,
+    pub message: String,
+}
