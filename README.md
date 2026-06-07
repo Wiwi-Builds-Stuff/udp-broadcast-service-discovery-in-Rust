@@ -1,6 +1,6 @@
 # UDP broacast service discovery in Rust
 ## Objectif
-Ce projet est une implémentation  rudimentaire d'un service discovery par UDP broadcasting avec le module `std::net` de Rust. Il est à but pédagogique et ne couvre pas tous les edge cases.
+Ce projet est une implémentation  rudimentaire d'un service discovery par UDP broadcasting avec le module `std::net` de Rust. Il est à but pédagogique et ne couvre pas tous les edge cases. En outre, l'UDP broadcasting est obsolète et est souvent réservé au DHCP.
 
 ## Utilisation
 Pour utilisier ce projet vous devrez avoir une toolchain Rust sur votre machine, cloner le repositery et l'exécuter avec `cargo run`

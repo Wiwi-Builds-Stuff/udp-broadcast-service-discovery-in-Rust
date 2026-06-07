@@ -6,7 +6,7 @@ pub struct Client {
 }
 
 impl Client {
-    ///Crée un nouveau client
+    ///Crée un nouveau client à l'adresse 0.0.0.0 et au port spécifié passé en argument
     pub fn new(port: usize) -> Client {
         let addr = format!("0.0.0.0:{port}");
         let socket = UdpSocket::bind(addr).expect("conflit sur le port");
